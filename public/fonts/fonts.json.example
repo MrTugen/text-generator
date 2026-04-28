@@ -1,0 +1,4 @@
+[
+  { "label": "Navn som vises i dropdown", "folder": "MappenavnUnderPublicFonts" },
+  { "label": "En annen font", "folder": "AnnenFont" }
+]
