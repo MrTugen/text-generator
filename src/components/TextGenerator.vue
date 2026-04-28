@@ -17,6 +17,19 @@
       </select>
     </div>
 
+    <div class="spacing-controls">
+      <label>
+        Bokstavavstand
+        <input v-model.number="letterSpacing" type="number" min="0" max="500" class="spacing-input" />
+        px
+      </label>
+      <label>
+        Mellomrom
+        <input v-model.number="spaceWidth" type="number" min="0" max="500" class="spacing-input" />
+        px
+      </label>
+    </div>
+
     <div class="canvas-wrapper">
       <p v-if="isLoading" class="status">Laster font…</p>
       <canvas ref="canvasRef" class="output-canvas" />
@@ -35,8 +48,8 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue'
 
-const LETTER_SPACING = 18
-const SPACE_WIDTH = 72
+const letterSpacing = ref(18)
+const spaceWidth = ref(72)
 
 const inputText = ref('')
 const fonts = ref([])
@@ -94,7 +107,7 @@ function renderCanvas() {
   for (let i = 0; i < renderable.length; i++) {
     const r = renderable[i]
     if (r === 'SPACE') {
-      totalWidth += SPACE_WIDTH
+      totalWidth += spaceWidth.value
     } else if (r !== null) {
       totalWidth += cache[r].naturalWidth
       maxHeight = Math.max(maxHeight, cache[r].naturalHeight)
@@ -104,7 +117,7 @@ function renderCanvas() {
       const curr = renderable[i]
       const next = renderable[i + 1]
       if (curr !== null && next !== null) {
-        totalWidth += LETTER_SPACING
+        totalWidth += letterSpacing.value
       }
     }
   }
@@ -124,7 +137,7 @@ function renderCanvas() {
   for (let i = 0; i < renderable.length; i++) {
     const r = renderable[i]
     if (r === 'SPACE') {
-      x += SPACE_WIDTH
+      x += spaceWidth.value
     } else if (r !== null) {
       ctx.drawImage(cache[r], x, 0)
       x += cache[r].naturalWidth
@@ -134,7 +147,7 @@ function renderCanvas() {
       const curr = renderable[i]
       const next = renderable[i + 1]
       if (curr !== null && next !== null) {
-        x += LETTER_SPACING
+        x += letterSpacing.value
       }
     }
   }
@@ -150,7 +163,7 @@ function downloadCanvas() {
   anchor.click()
 }
 
-watch([inputText, imageCache], renderCanvas)
+watch([inputText, imageCache, letterSpacing, spaceWidth], renderCanvas)
 watch(selectedFont, loadFontImages)
 onMounted(async () => {
   const res = await fetch('/fonts/fonts.json')
